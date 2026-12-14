@@ -1,0 +1,96 @@
+Thackme_lock
+A small Bash practice script I wrote while learning shell scripting on THackMe. 
+It asks for a username, name, code and age, then grants or denies "access" based on the answers.
+
+# Mistakes 
+- #!/bin/bash was on line 2, under a comment.  
+The shebang only works on the very first line. 
+Anywhere else it's just a comment, so the system may not run the script with Bash.
+# fix Moved the shebang to line 1.
+
+# Mistake 2
+elif [ "$i" -eq 3 ]: then (colon :)  
+
+Bash needs a semicolon ; (or a new line) before then. With :, 
+then was never seen, so Bash crashed with line 27: syntax error near unexpected token 'else'.
+
+# Fix Changed : to ;
+
+# Mistake 3 read username but checked $Username
+Bash variables are case-sensitive, so username and Username are two different variables.
+The check always compared an empty string, which meant access was always denied.
+# Fix read Username
+
+# Mistake 4 	Declared age="" but used Age
+Same case-sensitivity problem: age was a dead variable that was never used.  fix : Age=""
+
+# Mistake 5	[ "$Age" = "77"] (no space before ])  . 
+[ is a command (test), and ] must be its own separate word. "77"] was read as one word,
+which caused a missing ']' error.  Fix: [ "$Age" = "77" ]
+# Mistake 6 had no ; then	An if always needs then before its body.   fix : Added ; then. 
+
+# Mistake 6 & Fix: The final if line had no ; then	An if always needs then before its body.	
+Added ; then.
+
+# Mistake 7 & Fix: A stray \ after the closing quote in echo "...C"\	A backslash at the end of a line joins it to the next line (line continuation). 
+That's not what I wanted.	Removed the \.
+
+#Last one & Fix :Compared Age to "7" in one version	A logic slip: the expected answer was 77.	"77"
+
+______________________________________________________________________________________________________________________________________________________
+#Fianl Working code 
+#!/bin/bash
+# Basic learning in Thackme
+
+# First thing first, it is to define the variables.
+
+  Username=""
+  Name=""
+  Code=""
+  Age=""
+
+# Now let's define the loop.
+
+ for i in {1..4}; do
+
+# Defining the conditional statements.
+
+ if [ "$i" -eq 1 ]; then
+     echo "Enter your Username:"
+     read Username
+
+ elif [ "$i" -eq 2 ]; then
+      echo "Enter your name:"
+      read Name
+
+ elif [ "$i" -eq 3 ]; then
+      echo "enter your code:"
+      read Code
+
+ else
+      echo "Enter your Age:"
+      read Age
+ fi
+
+done
+
+# Checking if the user/me entered the correct details
+
+if [ "$Username" = "yo" ] && [ "$Name" = "yo" ] && [ "$Code" = "7" ] && [ "$Age" = "77" ]; then
+   echo "Your access has been granted your master cybertech C"
+
+else
+    echo "If you are not suppost to be here do not attempt to log in!!."
+
+fi
+______________________________________________________________________________________________________________________________________________________
+
+Summary: where I was failing
+
+Most of my errors were about Bash syntax being strict about small characters:
+
+Spaces matter: [ ... ] needs a space on both sides inside the brackets.
+Punctuation matters: use ; before then, not :, and the shebang must be on line 1.
+Capital letters matter: variable names have to match exactly everywhere they're used.
+
+The lesson: when Bash reports an error on a line (like else on line 27), the real mistake is often on a line above it. In my case it was the : on line 24.
